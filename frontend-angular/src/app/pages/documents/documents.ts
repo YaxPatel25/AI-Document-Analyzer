@@ -1,11 +1,13 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DocumentService } from '../../services/document';
 import { DocumentDetailResponse, DocumentResponse } from '../../models/document.model';
+import { DocumentStatusPipe } from '../../pipes/document-status-pipe';
+import { FileSizePipe } from '../../pipes/file-size-pipe';
 
 @Component({
   selector: 'app-documents',
   standalone: true,
-  imports: [],
+  imports: [DocumentStatusPipe, FileSizePipe],
   styleUrl: './documents.css',
   templateUrl: './documents.html',
 })

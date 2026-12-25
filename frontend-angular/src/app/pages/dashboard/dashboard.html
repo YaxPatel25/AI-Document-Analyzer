@@ -18,31 +18,21 @@
     </div>
   </div>
 
-  <div
-    class="dropzone"
-    [class.dragging]="isDragging()"
-    (dragover)="onDragOver($event)"
-    (dragleave)="onDragLeave($event)"
-    (drop)="onDrop($event)"
-  >
+  <div class="dropzone" [class.dragging]="isDragging()" (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave($event)" (drop)="onDrop($event)">
     <p class="dropzone-title">Drag and drop a document here, or choose a file</p>
     <input type="file" (change)="onFileInputChange($event)" />
 
     @if (selectedFile(); as file) {
-      <p class="selected-file">Selected: <strong>{{ file.name }}</strong></p>
+    <p class="selected-file">Selected: <strong>{{ file.name }}</strong></p>
     }
 
-    <button
-      type="button"
-      class="upload-btn"
-      [disabled]="isUploading() || !selectedFile()"
-      (click)="uploadFile()"
-    >
+    <button type="button" class="upload-btn" [disabled]="isUploading() || !selectedFile()" (click)="uploadFile()">
       {{ isUploading() ? 'Uploading...' : 'Upload Document' }}
     </button>
 
     @if (statusMessage(); as msg) {
-      <div class="message" [class.error]="isErrorMessage()">{{ msg }}</div>
+    <div class="message" [class.error]="isErrorMessage()">{{ msg }}</div>
     }
   </div>
 
@@ -53,21 +43,21 @@
     </div>
 
     @if (isLoading()) {
-      <p>Loading documents...</p>
+    <p>Loading documents...</p>
     } @else if (recentDocuments().length === 0) {
-      <p class="empty">No documents uploaded yet.</p>
+    <p class="empty">No documents uploaded yet.</p>
     } @else {
-      <ul class="recent-list">
-        @for (doc of recentDocuments(); track doc.id) {
-          <li class="recent-item">
-            <div>
-              <strong>{{ doc.originalFileName }}</strong>
-              <span class="meta">{{ doc.contentType }} · {{ doc.fileSize }} bytes</span>
-            </div>
-            <span class="badge">{{ doc.status }}</span>
-          </li>
-        }
-      </ul>
+    <ul class="recent-list">
+      @for (doc of recentDocuments(); track doc.id) {
+      <li class="recent-item">
+        <div>
+          <strong>{{ doc.originalFileName }}</strong>
+          <span class="meta">{{ doc.contentType }} · {{ doc.fileSize | fileSize }}</span>
+        </div>
+        <span class="badge" [attr.data-status]="doc.status">{{ doc.status | documentStatus }}</span>
+      </li>
+      }
+    </ul>
     }
   </div>
 </section>

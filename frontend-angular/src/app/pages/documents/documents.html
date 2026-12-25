@@ -1,12 +1,7 @@
 <section class="documents-page">
   <div class="toolbar">
-    <input
-      type="search"
-      class="search-input"
-      placeholder="Search by file name or type..."
-      [value]="searchQuery()"
-      (input)="onSearchInput($event)"
-    />
+    <input type="search" class="search-input" placeholder="Search by file name or type..." [value]="searchQuery()"
+      (input)="onSearchInput($event)" />
 
     <select class="status-select" [value]="statusFilter()" (change)="onStatusChange($event)">
       <option value="ALL">All Statuses</option>
@@ -20,83 +15,70 @@
   </div>
 
   @if (errorBanner(); as err) {
-    <div class="error-banner">{{ err }}</div>
+  <div class="error-banner">{{ err }}</div>
   }
 
   <div class="table-card">
     @if (isLoading()) {
-      <p class="empty">Loading documents...</p>
+    <p class="empty">Loading documents...</p>
     } @else if (filteredDocuments().length === 0) {
-      <p class="empty">No matching documents found.</p>
+    <p class="empty">No matching documents found.</p>
     } @else {
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>File Name</th>
-            <th>Size</th>
-            <th>Type</th>
-            <th>Uploaded At</th>
-            <th>Status</th>
-            <th>Error</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (doc of filteredDocuments(); track doc.id) {
-            <tr>
-              <td>{{ doc.originalFileName }}</td>
-              <td>{{ doc.fileSize }}</td>
-              <td>{{ doc.contentType }}</td>
-              <td>{{ doc.uploadedAt }}</td>
-              <td>
-                <span class="badge" [attr.data-status]="doc.status">{{ doc.status }}</span>
-              </td>
-              <td>{{ doc.errorMessage || '—' }}</td>
-              <td class="actions">
-                <button
-                  type="button"
-                  class="btn btn-sm"
-                  [disabled]="busyDocId() === doc.id"
-                  (click)="viewDocument(doc.id)"
-                >
-                  View Text
-                </button>
-                <button
-                  type="button"
-                  class="btn btn-sm"
-                  [disabled]="busyDocId() === doc.id"
-                  (click)="summarizeDocument(doc.id)"
-                >
-                  Summarize
-                </button>
-                <button
-                  type="button"
-                  class="btn btn-sm btn-outline"
-                  (click)="downloadDocument(doc.id)"
-                >
-                  Download
-                </button>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+    <table class="doc-table">
+      <thead>
+        <tr>
+          <th>File Name</th>
+          <th>Size</th>
+          <th>Type</th>
+          <th>Uploaded At</th>
+          <th>Status</th>
+          <th>Error</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (doc of filteredDocuments(); track doc.id) {
+        <tr>
+          <td>{{ doc.originalFileName }}</td>
+          <td>{{ doc.fileSize | fileSize }}</td>
+          <td>{{ doc.contentType }}</td>
+          <td>{{ doc.uploadedAt }}</td>
+          <td>
+            <span class="badge" [attr.data-status]="doc.status">{{ doc.status | documentStatus }}</span>
+          </td>
+          <td>{{ doc.errorMessage || '—' }}</td>
+          <td class="actions">
+            <button type="button" class="btn btn-sm" [disabled]="busyDocId() === doc.id" (click)="viewDocument(doc.id)">
+              View Text
+            </button>
+            <button type="button" class="btn btn-sm" [disabled]="busyDocId() === doc.id"
+              (click)="summarizeDocument(doc.id)">
+              Summarize
+            </button>
+            <button type="button" class="btn btn-sm btn-outline" (click)="downloadDocument(doc.id)">
+              Download
+            </button>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
     }
   </div>
 
   @if (selectedDocument(); as detail) {
-    <div class="viewer-card">
-      <div class="viewer-header">
-        <div>
-          <h2>{{ detail.originalFileName }}</h2>
-          <span class="viewer-mode">
-            {{ activeMode() === 'summary' ? 'AI Summary / Result' : 'Extracted Text' }}
-          </span>
-        </div>
-        <button type="button" class="btn btn-outline" (click)="clearViewer()">Close</button>
+  <div class="viewer-card">
+    <div class="viewer-header">
+      <div>
+        <h2>{{ detail.originalFileName }}</h2>
+        <span class="viewer-mode">
+          {{ activeMode() === 'summary' ? 'AI Summary / Result' : 'Extracted Text' }}
+        </span>
       </div>
-
-      <textarea class="viewer-textarea" rows="18" readonly>{{ detail.extractedText }}</textarea>
+      <button type="button" class="btn btn-outline" (click)="clearViewer()">Close</button>
     </div>
+
+    <textarea class="viewer-textarea" rows="18" readonly>{{ detail.extractedText }}</textarea>
+  </div>
   }
 </section>

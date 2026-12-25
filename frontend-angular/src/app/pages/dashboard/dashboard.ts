@@ -2,11 +2,13 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DocumentService } from '../../services/document';
 import { DocumentResponse } from '../../models/document.model';
+import { DocumentStatusPipe } from '../../pipes/document-status-pipe';
+import { FileSizePipe } from '../../pipes/file-size-pipe';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, DocumentStatusPipe, FileSizePipe],
   styleUrl: './dashboard.css',
   templateUrl: './dashboard.html',
 })
