@@ -26,13 +26,23 @@ services:
 
   frontend:
     build:
-      context: ./frontend-react
+      context: ./frontend-angular
       dockerfile: Dockerfile
-      args:
-        VITE_API_URL: http://localhost:8080
-    image: document-analyzer-frontend:1.0
+    image: document-analyzer-frontend-angular:1.0
     container_name: document-analyzer-frontend
     ports:
       - "8081:80"
     depends_on:
       - backend
+  # frontend:
+  #   build:
+  #     context: ./frontend-react
+  #     dockerfile: Dockerfile
+  #     args:
+  #       VITE_API_URL: http://localhost:8080
+  #   image: document-analyzer-frontend:1.0
+  #   container_name: document-analyzer-frontend
+  #   ports:
+  #     - "8081:80"
+  #   depends_on:
+  #     - backend
