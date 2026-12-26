@@ -1,0 +1,20 @@
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand">DocuMind AI</div>
+
+        <nav class="nav-links">
+            <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+            <a routerLink="/documents" routerLinkActive="active">My Documents</a>
+        </nav>
+    </aside>
+
+    <div class="main-area">
+        <header class="topbar">
+            <span class="topbar-title">AI Document Analyzer</span>
+        </header>
+
+        <main class="content">
+            <router-outlet />
+        </main>
+    </div>
+</div>
