@@ -22,4 +22,6 @@ public interface DocumentService {
     DocumentDetailResponse getDocumentById(UUID id);
 
     DocumentDetailResponse getSummarizedDocumentById(UUID id);
+
+    void deleteDocument(UUID id);
 }

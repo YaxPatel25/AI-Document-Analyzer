@@ -69,4 +69,12 @@ public class DocumentController {
                 return ResponseEntity.ok(
                                 documentService.getSummarizedDocumentById(id));
         }
+
+        @DeleteMapping("/{id}")
+        public ResponseEntity<Void> delete(@PathVariable UUID id) {
+
+                documentService.deleteDocument(id);
+
+                return ResponseEntity.noContent().build();
+        }
 }

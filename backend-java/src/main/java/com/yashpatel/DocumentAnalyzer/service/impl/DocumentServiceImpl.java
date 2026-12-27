@@ -1,5 +1,6 @@
 package com.yashpatel.DocumentAnalyzer.service.impl;
 
+import com.yashpatel.DocumentAnalyzer.repository.DocumentChunkRepository;
 import lombok.RequiredArgsConstructor;
 import com.yashpatel.DocumentAnalyzer.repository.DocumentRepository;
 import com.yashpatel.DocumentAnalyzer.dto.AIResponse;
@@ -19,10 +20,17 @@ import org.springframework.web.multipart.MultipartFile;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.io.IOException;
 
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
+import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.web.server.ResponseStatusException;
 
+import lombok.extern.slf4j.Slf4j;
 import java.net.MalformedURLException;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -30,11 +38,13 @@ import java.util.UUID;
 
 @RequiredArgsConstructor
 @Service
+@Slf4j
 public class DocumentServiceImpl implements DocumentService {
 
         private final DocumentRepository documentRepository;
         private final AIService aiService;
         private final DocumentChunkService documentChunkService;
+        private final DocumentChunkRepository documentChunkRepository;
 
         @Override
         public UploadResponse uploadDocument(MultipartFile file) {
@@ -233,5 +243,30 @@ public class DocumentServiceImpl implements DocumentService {
                                         "AI summarization failed",
                                         e);
                 }
+        }
+
+        @Override
+        @Transactional
+        public void deleteDocument(UUID id){
+                Document document = documentRepository
+                        .findById(id)
+                        .orElseThrow(() -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND, "Document not found"));
+
+                Path filePath = Paths.get("storage").resolve(document.getStoredFileName());
+
+                documentChunkRepository.deleteByDocumentId(id);
+                documentRepository.delete(document);
+
+                TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                        @Override
+                        public void afterCommit() {
+                                try {
+                                        Files.deleteIfExists(filePath);
+                                } catch (IOException e) {
+                                        log.warn("Could not delete file {}", filePath, e);
+                                }
+                        }
+                });
         }
 }

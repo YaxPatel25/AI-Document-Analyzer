@@ -119,4 +119,28 @@ export class DocumentsComponent implements OnInit {
     const select = event.target as HTMLSelectElement;
     this.statusFilter.set(select.value);
   }
+
+  deleteDocument(doc: DocumentResponse): void {
+    if (!window.confirm(`Delete "${doc.originalFileName}"? This cannot be undone.`)) {
+      return;
+    }
+
+    this.busyDocId.set(doc.id);
+    this.errorBanner.set(null);
+
+    this.documentService.deleteDocument(doc.id).subscribe({
+      next: () => {
+        this.documents.update((docs) => docs.filter((d) => d.id !== doc.id));
+        if (this.selectedDocument()?.id === doc.id) {
+          this.clearViewer();
+        }
+        this.busyDocId.set(null);
+      },
+      error: (err) => {
+        console.error(err);
+        this.errorBanner.set('Failed to delete document.');
+        this.busyDocId.set(null);
+      },
+    });
+  }
 }
