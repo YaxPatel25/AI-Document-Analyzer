@@ -1,0 +1,24 @@
+------------------------------------------------------
+
+docker compose up -d
+
+------------------------------------------------------
+
+docker compose up -d postgres
+
+cd backend-java
+.\mvnw.cmd spring-boot:run
+
+
+cd frontend-angular
+npm install
+npm start
+
+------------------------------------------------------
+
+docker compose up -d --no-deps postgres frontend
+
+cd backend-java
+.\mvnw.cmd spring-boot:run
+
+------------------------------------------------------
