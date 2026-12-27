@@ -79,6 +79,11 @@ public class DocumentServiceImpl implements DocumentService {
                                 extractedText = DocxExtractor.extractText(filePath.toFile());
                         }
 
+                        if (extractedText == null || extractedText.isBlank()) {
+                                throw new RuntimeException(
+                                        "No readable text found in the uploaded document");
+                        }
+
                         Document document = Document.builder()
                                         .originalFileName(originalFileName)
                                         .storedFileName(storedFileName)
