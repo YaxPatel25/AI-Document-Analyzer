@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:16
+    image: pgvector/pgvector:pg16
     container_name: docai-postgres
     environment:
       POSTGRES_DB: docai
@@ -40,7 +40,7 @@ services:
     depends_on:
       - backend
 
-volumes:        # top level, same indentation as "services"
+volumes:
   postgres-data:
 
   # frontend:
