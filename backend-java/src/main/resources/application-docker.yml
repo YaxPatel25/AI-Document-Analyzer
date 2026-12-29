@@ -21,6 +21,14 @@ spring:
           text:
             options:
               model: gemini-embedding-001
+              dimensions: 1536
+
+    vectorstore:
+      pgvector:
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        dimensions: 1536
+        initialize-schema: true
 
 groq:
   api-key: ${GROQ_API_KEY:}

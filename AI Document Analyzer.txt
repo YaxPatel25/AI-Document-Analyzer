@@ -85,4 +85,9 @@ docker compose up --build -d
 $env:SPRING_PROFILES_ACTIVE="local"
 mvn spring-boot:run
 
+docker compose pull postgres
+docker compose up -d --force-recreate postgres
+
+
+
 
