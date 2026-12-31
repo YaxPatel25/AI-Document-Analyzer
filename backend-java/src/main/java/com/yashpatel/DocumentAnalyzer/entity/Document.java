@@ -1,5 +1,6 @@
 package com.yashpatel.DocumentAnalyzer.entity;
 
+import com.yashpatel.DocumentAnalyzer.entity.enums.DocumentStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
