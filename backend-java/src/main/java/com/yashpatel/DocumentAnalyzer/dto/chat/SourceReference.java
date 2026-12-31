@@ -5,5 +5,7 @@ import java.util.UUID;
 public record SourceReference(
         UUID documentId,
         String fileName,
-        Integer chunkIndex
+        Integer chunkIndex,
+        String previewUrl,
+        String downloadUrl
 ) {}

@@ -4,6 +4,7 @@ package com.yashpatel.DocumentAnalyzer.service.impl;
 import com.yashpatel.DocumentAnalyzer.dto.chat.RagResponse;
 import com.yashpatel.DocumentAnalyzer.entity.ChatConversation;
 import com.yashpatel.DocumentAnalyzer.entity.ChatMessage;
+import com.yashpatel.DocumentAnalyzer.entity.ChatMessageSource;
 import com.yashpatel.DocumentAnalyzer.entity.enums.ChatRole;
 import com.yashpatel.DocumentAnalyzer.repository.ChatConversationRepository;
 import com.yashpatel.DocumentAnalyzer.repository.ChatMessageRepository;
@@ -40,6 +41,7 @@ public class ChatServiceImpl implements ChatService {
     }
 
     @Override
+    @Transactional
     public ChatMessage sendMessage(
             UUID conversationId,
             String message) {
@@ -111,13 +113,27 @@ public class ChatServiceImpl implements ChatService {
                 history.toString()
         );
 
-        // 6. Save assistant response.
         ChatMessage assistantMessage = ChatMessage.builder()
                 .conversation(conversation)
                 .role(ChatRole.ASSISTANT)
                 .content(ragResponse.answer())
                 .build();
 
+        // Attach retrieved document sources.
+        List<ChatMessageSource> sources =
+                ragResponse.sources()
+                        .stream()
+                        .map(source -> ChatMessageSource.builder()
+                                .message(assistantMessage)
+                                .documentId(source.documentId())
+                                .fileName(source.fileName())
+                                .chunkIndex(source.chunkIndex())
+                                .build())
+                        .toList();
+
+        assistantMessage.setSources(sources);
+
+        // Save message and sources together.
         return messageRepository.save(assistantMessage);
     }
 
@@ -138,10 +154,17 @@ public class ChatServiceImpl implements ChatService {
             throw new RuntimeException("Conversation not found");
         }
 
-        return messageRepository
-                .findByConversationIdOrderByCreatedAtAsc(
-                        conversationId
-                );
+        List<ChatMessage> messages =
+                messageRepository
+                        .findByConversationIdOrderByCreatedAtAsc(
+                                conversationId
+                        );
+
+        messages.forEach(message ->
+                org.hibernate.Hibernate.initialize(message.getSources())
+        );
+
+        return messages;
     }
 
     @Override

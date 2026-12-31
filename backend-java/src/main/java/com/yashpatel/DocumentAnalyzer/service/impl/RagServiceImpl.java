@@ -13,10 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.ai.document.Document;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -81,7 +78,8 @@ public class RagServiceImpl implements RagService {
                         : conversationHistory)
                 .append("\n\nDOCUMENT EVIDENCE:\n");
 
-        List<SourceReference> sources = new ArrayList<>();
+        Map<String, SourceReference> uniqueSources =
+                new LinkedHashMap<>();
 
         for (Document chunk : retrievedChunks) {
 
@@ -97,21 +95,29 @@ public class RagServiceImpl implements RagService {
             UUID documentId = null;
 
             try {
-                documentId = UUID.fromString(
-                        String.valueOf(metadata.get("documentId"))
-                );
-            } catch (RuntimeException ignored) {
-                // Source ID unavailable.
+                Object idValue = metadata.get("documentId");
+
+                if (idValue != null) {
+                    documentId = UUID.fromString(
+                            idValue.toString()
+                    );
+                }
+            } catch (IllegalArgumentException ignored) {
+                // Invalid document ID.
             }
 
             Integer chunkIndex = null;
 
             try {
-                chunkIndex = Integer.valueOf(
-                        String.valueOf(metadata.get("chunkIndex"))
-                );
-            } catch (RuntimeException ignored) {
-                // Chunk index unavailable.
+                Object indexValue = metadata.get("chunkIndex");
+
+                if (indexValue != null) {
+                    chunkIndex = Integer.valueOf(
+                            indexValue.toString()
+                    );
+                }
+            } catch (NumberFormatException ignored) {
+                // Invalid chunk index.
             }
 
             context.append("\n\nSOURCE: ")
@@ -119,25 +125,34 @@ public class RagServiceImpl implements RagService {
                     .append("\nCONTENT:\n")
                     .append(chunk.getText());
 
-            sources.add(
-                    new SourceReference(
-                            documentId,
-                            fileName,
-                            chunkIndex
-                    )
-            );
+            // Only create clickable citations for valid document IDs.
+            if (documentId != null) {
+
+                String sourceKey = documentId + ":" + chunkIndex;
+
+                uniqueSources.putIfAbsent(
+                        sourceKey,
+                        new SourceReference(
+                                documentId,
+                                fileName,
+                                chunkIndex,
+                                "/api/documents/" + documentId + "/preview",
+                                "/api/documents/" + documentId + "/download"
+                        )
+                );
+            }
         }
 
-        // 5. Generate the final answer using the original question.
+        // 5. Generate answer using original question.
         AIResponse aiResponse = aiService.answerQuestion(
                 question,
                 context.toString()
         );
 
-        // 6. Return answer and sources.
+        // 6. Return answer and unique source references.
         return new RagResponse(
                 aiResponse.summary(),
-                sources,
+                new ArrayList<>(uniqueSources.values()),
                 aiResponse.promptTokens(),
                 aiResponse.completionTokens(),
                 aiResponse.totalTokens()

@@ -5,6 +5,7 @@ import com.yashpatel.DocumentAnalyzer.service.DocumentService;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.core.io.Resource;
+import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 
 import java.util.UUID;
@@ -13,6 +14,7 @@ import java.util.List;
 import com.yashpatel.DocumentAnalyzer.dto.DocumentDetailResponse;
 import com.yashpatel.DocumentAnalyzer.dto.DocumentResponse;
 
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -52,6 +54,25 @@ public class DocumentController {
                                                 "attachment; filename=\"" +
                                                                 resource.getFilename() + "\"")
                                 .body(resource);
+        }
+
+        @GetMapping("/{id}/preview")
+        public ResponseEntity<Resource> preview(
+                @PathVariable UUID id) {
+
+                Resource resource =
+                        documentService.downloadDocument(id);
+
+                return ResponseEntity.ok()
+                        .contentType(MediaType.APPLICATION_PDF)
+                        .header(
+                                HttpHeaders.CONTENT_DISPOSITION,
+                                ContentDisposition.inline()
+                                        .filename(resource.getFilename())
+                                        .build()
+                                        .toString()
+                        )
+                        .body(resource);
         }
 
         @GetMapping("/{id}")
