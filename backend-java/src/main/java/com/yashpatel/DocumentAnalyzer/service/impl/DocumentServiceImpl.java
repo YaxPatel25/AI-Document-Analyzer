@@ -8,7 +8,7 @@ import com.yashpatel.DocumentAnalyzer.dto.DocumentDetailResponse;
 import com.yashpatel.DocumentAnalyzer.dto.DocumentResponse;
 import com.yashpatel.DocumentAnalyzer.dto.UploadResponse;
 import com.yashpatel.DocumentAnalyzer.entity.Document;
-import com.yashpatel.DocumentAnalyzer.entity.DocumentStatus;
+import com.yashpatel.DocumentAnalyzer.entity.enums.DocumentStatus;
 import com.yashpatel.DocumentAnalyzer.service.AIService;
 import com.yashpatel.DocumentAnalyzer.service.DocumentService;
 import com.yashpatel.DocumentAnalyzer.service.DocumentChunkService;
